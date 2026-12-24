@@ -18,6 +18,15 @@ ok(!/api[_-]?key/i.test(html),"no api key");
 ok(html.includes("唔收佣")&&html.includes("唔推介"),"no commission promise");
 ok(html.includes("localStorage"),"local storage");
 for(const f of ["manifest.webmanifest","sw.js","version.json","LICENSE","icon.svg","icons/icon-192.png","icons/icon-512.png","README.md","docs/sources.md","docs/product-comparison.md"]) ok(fs.existsSync(path.join(root,f)),"file "+f);
-const v=JSON.parse(fs.readFileSync(path.join(root,"version.json"),"utf8")); ok(v.version==="1.0.0","version");
-ok(html.includes('APP_VERSION="1.0.0"'),"app version sync");
+const v=JSON.parse(fs.readFileSync(path.join(root,"version.json"),"utf8")); ok(v.version==="1.1.0","version");
+ok(html.includes('APP_VERSION="1.1.0"'),"app version sync");
+// v1.1.0 family assignments + summary
+for(const k of ["familyT","copySummary","assignLabel","sumTitle","sumUnassigned","sumAllDone"]) ok((html.match(new RegExp(k+":","g"))||[]).length===3,"i18n key "+k);
+ok(html.includes("data-assign")&&html.includes("state.assignees"),"assignees wired");
+ok(html.includes("function summaryText()"),"summary fn");
+ok(html.includes("摘要唔包筆記同預算")&&html.includes("唔會自動傳送"),"summary privacy wording");
+ok(!html.includes("wa.me")&&!html.includes("api.whatsapp"),"no auto-send channel");
+const sumBody=html.slice(html.indexOf("function summaryText()"),html.indexOf("document.getElementById(\"copySummaryBtn\")"));
+ok(!sumBody.includes("state.notes")&&!sumBody.includes("quote1")&&!sumBody.includes("state.other"),"summary excludes notes/budget");
+ok(html.includes("slice(0,40)"),"assignee length cap");
 console.log(`tests: ${pass} passed, ${fail} failed`); process.exit(fail?1:0);

@@ -1,4 +1,9 @@
 {
-  "version": "1.0.0",
-  "released": "2026-12-22"
+  "version": "1.1.0",
+  "released": "2026-12-24",
+  "notes": {
+    "hant": "家人分工同進度摘要（本機、唔包筆記預算、唔自動傳送）",
+    "hans": "家人分工和进度摘要（本机、不含笔记预算、不自动传送）",
+    "en": "Family assignments and progress summary (on-device, excludes notes/budget, never auto-sent)"
+  }
 }

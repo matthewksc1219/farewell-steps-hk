@@ -33,7 +33,7 @@ section.stage h2{margin:.1em 0 .4em;font-size:1.35em}.stage-sub{color:var(--mute
 .item{display:flex;gap:14px;padding:16px 4px;border-top:1px solid var(--line);align-items:flex-start}
 .item input[type=checkbox]{width:30px;height:30px;flex:0 0 auto;margin-top:4px;accent-color:var(--accent);cursor:pointer}
 .item.done .t{text-decoration:line-through;color:var(--muted)}
-.item .t{font-weight:700}.item .d{color:var(--muted)}.src{font-size:.82em;color:var(--muted)}
+.item .t{font-weight:700}.assign{margin-top:8px}.assign input{max-width:320px;min-height:44px}.who{display:inline-block;margin-top:6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.9em}.item .d{color:var(--muted)}.src{font-size:.82em;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:18px 0}
 .panel h2{font-size:1.25em;margin:.1em 0 .5em}
@@ -87,6 +87,13 @@ footer{color:var(--muted);max-width:1080px;margin:auto;padding:0 16px 40px;font-
 <div id="dateResults" aria-live="polite"></div>
 </section>
 
+<section class="panel" id="familyPanel">
+<h2 data-i="familyT">家人分工同進度摘要</h2>
+<p data-i="familyD">喺進階模式，每項可以寫低由邊位家人跟進（只存喺呢部裝置）。複製摘要俾家人睇做到邊、邊項未有人跟；摘要唔包筆記同預算金額，本程式唔會自動傳送。</p>
+<div class="no-print"><button class="btn" id="copySummaryBtn" data-i="copySummary">複製家人進度摘要</button></div>
+<p id="summaryMsg" aria-live="polite"></p>
+</section>
+
 <section class="panel advanced-only" id="budgetPanel">
 <h2 data-i="budgetT">預算記錄（政府收費＋你輸入嘅報價）</h2>
 <p data-i="budgetD">政府收費按食環署收費一覽表（2026-12-22 核實）。殮葬商報價請自行輸入逐項金額比較；本程式唔推介任何商號。</p>
@@ -121,7 +128,7 @@ footer{color:var(--muted);max-width:1080px;margin:auto;padding:0 16px 40px;font-
 <p class="src" data-i="sourcesNote">收費、辦公時間同安排可能更改，辦理前請再到官方網站核實。</p>
 </section>
 </main>
-<footer><span data-i="foot">送別清單 Farewell Steps HK v1.0.0｜冇廣告、MIT 開源、任何人免費使用｜首次開啟需要網絡，之後可離線使用已載入內容。</span></footer>
+<footer><span data-i="foot">送別清單 Farewell Steps HK v1.1.0｜冇廣告、MIT 開源、任何人免費使用｜首次開啟需要網絡，之後可離線使用已載入內容。</span></footer>
 <div id="updateBar" role="status"><span data-i="update">有新版本可用。</span>
 <button class="btn" id="updateNow" data-i="updateNow">立即更新</button>
 <button class="btn ghost" id="updateLater" data-i="later">稍後 7 日</button>
@@ -129,7 +136,7 @@ footer{color:var(--muted);max-width:1080px;margin:auto;padding:0 16px 40px;font-
 
 <script>
 "use strict";
-const APP_VERSION="1.0.0";
+const APP_VERSION="1.1.0";
 const SOURCES=[
  {hant:"食環署「身後事安排」專題網站 — 第一步：親人離世須知",hans:"食环署「身后事安排」专题网站 — 第一步：亲人离世须知",en:"FEHD After-death Arrangements — Step 1",url:"https://www.greenburial.gov.hk/afterdeatharrangements/tc/step1/index.html"},
  {hant:"食環署《辦理身後事須知》小冊子",hans:"食环署《办理身后事须知》小册子",en:"FEHD booklet: Arrangements after a death",url:"https://www.fehd.gov.hk/sc_chi/cc/after-death_arrangements_c.pdf"},
@@ -191,13 +198,13 @@ const ITEMS=[
  {id:"e6",s:"s5",hant:["照顧自己同家人","辦完手續都要休息。如情緒持續受困擾，可致電社會福利署熱線2343 2255查詢支援服務，或搵信任嘅人傾訴；緊急情況打999。"],hans:["照顾自己和家人","办完手续都要休息。如情绪持续受困扰，可致电社会福利署热线2343 2255查询支援服务，或找信任的人倾诉；紧急情况打999。"],en:["Look after yourself and family","Rest after the arrangements. If distress persists, call the SWD hotline 2343 2255 for support services or talk to someone you trust; in emergency call 999."]}
 ];
 const UI={
-hant:{skip:"跳到主要內容",appName:"送別清單",lang:"語言",advanced:"進階模式",simple:"一般模式",font:"字體：標準",fontL:"字體：大",fontXL:"字體：特大",contrast:"高對比",read:"朗讀本頁",stop:"停止朗讀",title:"一步一步，陪你辦妥身後事",sub:"按香港官方流程整理嘅清單：死亡登記、火葬／土葬、骨灰安排同之後嘅事務。唔使一次過睇晒，做完一項剔一項就得。",promiseT:"我哋嘅承諾：",promise:"唔收佣、唔推介任何殮葬商、唔賣廣告。呢度唔提供輔導或法律意見；流程以官方公布為準，重要決定請向有關部門或專業人士核實。你的記錄只存喺呢部裝置，唔會上傳。",progressNote:"進度只係幫你記住做到邊，唔係催你。隨時可以停低休息。",done:"已完成",of:"／共",items:"項",datesT:"重要日子計算",datesD:"輸入離世日期，幫你計兩個官方期限（只作提示，以部門指示為準）。",deathDate:"離世日期",regDeadline:"死亡登記期限（逝世後14日內，一般自然死亡）",grantDeadline:"綜援殮葬費津貼申請期限（去世後六個月內，如適用）",budgetT:"預算記錄（政府收費＋你輸入嘅報價）",budgetD:"政府收費按食環署收費一覽表（2026-12-22 核實）。殮葬商報價請自行輸入逐項金額比較；本程式唔推介任何商號。",quote1:"報價 A 總額（HK$，自行輸入）",quote2:"報價 B 總額（HK$，自行輸入）",otherCost:"其他開支（HK$）",include:"計入",feeItem:"項目",feeAmt:"金額",budgetNote:"提示：要求逐項書面報價，問清包唔包政府收費、場地、棺木、儀式同雜費，先好簽委託書或付訂金。",estTotal:"估計總額（已勾選政府收費＋較低報價＋其他）",notesT:"我的筆記",notesD:"只存喺呢部裝置。唔好寫身份證號碼、銀行密碼等敏感資料。",print:"列印清單",export:"匯出備份 (JSON)",import:"匯入備份",reset:"清除全部記錄",resetConfirm:"確定清除全部記錄？此操作不能復原。",cleared:"已清除。",imported:"匯入成功。",importFail:"匯入失敗，檔案格式不正確。",sourcesT:"官方來源（2026-12-22 核實）",sourcesNote:"收費、辦公時間同安排可能更改，辦理前請再到官方網站核實。",foot:"送別清單 Farewell Steps HK v1.0.0｜冇廣告、MIT 開源、任何人免費使用｜首次開啟需要網絡，之後可離線使用已載入內容。",update:"有新版本可用。",updateNow:"立即更新",later:"稍後 7 日",skipV:"跳過此版本",srcTag:"來源：官方網站（見頁尾來源清單）"},
-hans:{skip:"跳到主要内容",appName:"送别清单",lang:"语言",advanced:"进阶模式",simple:"一般模式",font:"字体：标准",fontL:"字体：大",fontXL:"字体：特大",contrast:"高对比",read:"朗读本页",stop:"停止朗读",title:"一步一步，陪你办妥身后事",sub:"按香港官方流程整理的清单：死亡登记、火葬／土葬、骨灰安排和之后的事务。不用一次看完，做完一项勾一项就好。",promiseT:"我们的承诺：",promise:"不收佣、不推介任何殡葬商、不卖广告。这里不提供辅导或法律意见；流程以官方公布为准，重要决定请向有关部门或专业人士核实。你的记录只存在这部装置，不会上载。",progressNote:"进度只是帮你记住做到哪里，不是催你。随时可以停下休息。",done:"已完成",of:"／共",items:"项",datesT:"重要日子计算",datesD:"输入离世日期，帮你计两个官方期限（只作提示，以部门指示为准）。",deathDate:"离世日期",regDeadline:"死亡登记期限（逝世后14日内，一般自然死亡）",grantDeadline:"综援殡葬费津贴申请期限（去世后六个月内，如适用）",budgetT:"预算记录（政府收费＋你输入的报价）",budgetD:"政府收费按食环署收费一览表（2026-12-22 核实）。殡葬商报价请自行输入逐项金额比较；本程式不推介任何商号。",quote1:"报价 A 总额（HK$，自行输入）",quote2:"报价 B 总额（HK$，自行输入）",otherCost:"其他开支（HK$）",include:"计入",feeItem:"项目",feeAmt:"金额",budgetNote:"提示：要求逐项书面报价，问清包不包政府收费、场地、棺木、仪式和杂费，先好签委托书或付订金。",estTotal:"估计总额（已勾选政府收费＋较低报价＋其他）",notesT:"我的笔记",notesD:"只存在这部装置。不要写身份证号码、银行密码等敏感资料。",print:"列印清单",export:"汇出备份 (JSON)",import:"汇入备份",reset:"清除全部记录",resetConfirm:"确定清除全部记录？此操作不能复原。",cleared:"已清除。",imported:"汇入成功。",importFail:"汇入失败，档案格式不正确。",sourcesT:"官方来源（2026-12-22 核实）",sourcesNote:"收费、办公时间和安排可能更改，办理前请再到官方网站核实。",foot:"送别清单 Farewell Steps HK v1.0.0｜无广告、MIT 开源、任何人免费使用｜首次开启需要网络，之后可离线使用已载入内容。",update:"有新版本可用。",updateNow:"立即更新",later:"稍后 7 日",skipV:"跳过此版本",srcTag:"来源：官方网站（见页尾来源清单）"},
-en:{skip:"Skip to main content",appName:"Farewell Steps HK",lang:"Language",advanced:"Advanced mode",simple:"Simple mode",font:"Text: standard",fontL:"Text: large",fontXL:"Text: extra large",contrast:"High contrast",read:"Read aloud",stop:"Stop reading",title:"Step by step, through the arrangements",sub:"A checklist based on Hong Kong official procedures: death registration, cremation or burial, ashes, and what follows. No need to read it all — tick each item as you go.",promiseT:"Our promise: ",promise:"No commission, no undertaker recommendations, no ads. This app provides no counselling or legal advice; official announcements prevail, and important decisions should be verified with the relevant department or professionals. Your records stay on this device and are never uploaded.",progressNote:"Progress only helps you remember where you are — it is not a hurry. Rest whenever you need.",done:"Done",of:"of",items:"items",datesT:"Key date calculator",datesD:"Enter the date of death to see two official deadlines (guidance only; department instructions prevail).",deathDate:"Date of death",regDeadline:"Death registration deadline (within 14 days, natural death)",grantDeadline:"CSSA burial grant deadline (within six months, if applicable)",budgetT:"Budget record (government fees + your quotes)",budgetD:"Government fees from FEHD's charges list (verified 2026-12-22). Enter undertaker quotes yourself to compare; this app recommends no provider.",quote1:"Quote A total (HK$, enter yourself)",quote2:"Quote B total (HK$, enter yourself)",otherCost:"Other costs (HK$)",include:"Include",feeItem:"Item",feeAmt:"Amount",budgetNote:"Tip: ask for itemised written quotes; check whether government fees, venue, coffin, ceremony and extras are included before signing or paying a deposit.",estTotal:"Estimated total (ticked government fees + lower quote + other)",notesT:"My notes",notesD:"Stored only on this device. Do not write ID numbers, bank passwords or other sensitive data.",print:"Print checklist",export:"Export backup (JSON)",import:"Import backup",reset:"Clear all records",resetConfirm:"Clear all records? This cannot be undone.",cleared:"Cleared.",imported:"Import succeeded.",importFail:"Import failed: invalid file format.",sourcesT:"Official sources (verified 2026-12-22)",sourcesNote:"Fees, office hours and arrangements may change; verify on official websites before proceeding.",foot:"Farewell Steps HK v1.0.0 | No ads, MIT open source, free for everyone | First open needs network; loaded content then works offline.",update:"A new version is available.",updateNow:"Update now",later:"Later (7 days)",skipV:"Skip this version",srcTag:"Source: official websites (see source list below)"}
+hant:{skip:"跳到主要內容",appName:"送別清單",lang:"語言",advanced:"進階模式",simple:"一般模式",font:"字體：標準",fontL:"字體：大",fontXL:"字體：特大",contrast:"高對比",read:"朗讀本頁",stop:"停止朗讀",title:"一步一步，陪你辦妥身後事",sub:"按香港官方流程整理嘅清單：死亡登記、火葬／土葬、骨灰安排同之後嘅事務。唔使一次過睇晒，做完一項剔一項就得。",promiseT:"我哋嘅承諾：",promise:"唔收佣、唔推介任何殮葬商、唔賣廣告。呢度唔提供輔導或法律意見；流程以官方公布為準，重要決定請向有關部門或專業人士核實。你的記錄只存喺呢部裝置，唔會上傳。",progressNote:"進度只係幫你記住做到邊，唔係催你。隨時可以停低休息。",done:"已完成",of:"／共",items:"項",datesT:"重要日子計算",datesD:"輸入離世日期，幫你計兩個官方期限（只作提示，以部門指示為準）。",deathDate:"離世日期",regDeadline:"死亡登記期限（逝世後14日內，一般自然死亡）",grantDeadline:"綜援殮葬費津貼申請期限（去世後六個月內，如適用）",budgetT:"預算記錄（政府收費＋你輸入嘅報價）",budgetD:"政府收費按食環署收費一覽表（2026-12-22 核實）。殮葬商報價請自行輸入逐項金額比較；本程式唔推介任何商號。",quote1:"報價 A 總額（HK$，自行輸入）",quote2:"報價 B 總額（HK$，自行輸入）",otherCost:"其他開支（HK$）",include:"計入",feeItem:"項目",feeAmt:"金額",budgetNote:"提示：要求逐項書面報價，問清包唔包政府收費、場地、棺木、儀式同雜費，先好簽委託書或付訂金。",estTotal:"估計總額（已勾選政府收費＋較低報價＋其他）",notesT:"我的筆記",notesD:"只存喺呢部裝置。唔好寫身份證號碼、銀行密碼等敏感資料。",print:"列印清單",export:"匯出備份 (JSON)",import:"匯入備份",reset:"清除全部記錄",resetConfirm:"確定清除全部記錄？此操作不能復原。",cleared:"已清除。",imported:"匯入成功。",importFail:"匯入失敗，檔案格式不正確。",sourcesT:"官方來源（2026-12-22 核實）",sourcesNote:"收費、辦公時間同安排可能更改，辦理前請再到官方網站核實。",foot:"送別清單 Farewell Steps HK v1.1.0｜冇廣告、MIT 開源、任何人免費使用｜首次開啟需要網絡，之後可離線使用已載入內容。",update:"有新版本可用。",updateNow:"立即更新",later:"稍後 7 日",skipV:"跳過此版本",familyT:"家人分工同進度摘要",familyD:"喺進階模式，每項可以寫低由邊位家人跟進（只存喺呢部裝置）。複製摘要俾家人睇做到邊、邊項未有人跟；摘要唔包筆記同預算金額，本程式唔會自動傳送。",copySummary:"複製家人進度摘要",copied:"摘要已複製，貼俾家人之前請先檢查內容。",copyFail:"複製唔到，請用列印清單代替。",assignLabel:"由邊個跟進（可留空）",assignPh:"例如：阿姐",assignedTo:"跟進：",sumTitle:"送別清單進度摘要",sumNext:"未完成（括號係跟進家人）",sumUnassigned:"未有人跟",sumAllDone:"清單項目已全部完成，辛苦晒，記得休息。",sumNote:"（摘要唔包筆記同預算；流程以官方公布為準）",srcTag:"來源：官方網站（見頁尾來源清單）"},
+hans:{skip:"跳到主要内容",appName:"送别清单",lang:"语言",advanced:"进阶模式",simple:"一般模式",font:"字体：标准",fontL:"字体：大",fontXL:"字体：特大",contrast:"高对比",read:"朗读本页",stop:"停止朗读",title:"一步一步，陪你办妥身后事",sub:"按香港官方流程整理的清单：死亡登记、火葬／土葬、骨灰安排和之后的事务。不用一次看完，做完一项勾一项就好。",promiseT:"我们的承诺：",promise:"不收佣、不推介任何殡葬商、不卖广告。这里不提供辅导或法律意见；流程以官方公布为准，重要决定请向有关部门或专业人士核实。你的记录只存在这部装置，不会上载。",progressNote:"进度只是帮你记住做到哪里，不是催你。随时可以停下休息。",done:"已完成",of:"／共",items:"项",datesT:"重要日子计算",datesD:"输入离世日期，帮你计两个官方期限（只作提示，以部门指示为准）。",deathDate:"离世日期",regDeadline:"死亡登记期限（逝世后14日内，一般自然死亡）",grantDeadline:"综援殡葬费津贴申请期限（去世后六个月内，如适用）",budgetT:"预算记录（政府收费＋你输入的报价）",budgetD:"政府收费按食环署收费一览表（2026-12-22 核实）。殡葬商报价请自行输入逐项金额比较；本程式不推介任何商号。",quote1:"报价 A 总额（HK$，自行输入）",quote2:"报价 B 总额（HK$，自行输入）",otherCost:"其他开支（HK$）",include:"计入",feeItem:"项目",feeAmt:"金额",budgetNote:"提示：要求逐项书面报价，问清包不包政府收费、场地、棺木、仪式和杂费，先好签委托书或付订金。",estTotal:"估计总额（已勾选政府收费＋较低报价＋其他）",notesT:"我的笔记",notesD:"只存在这部装置。不要写身份证号码、银行密码等敏感资料。",print:"列印清单",export:"汇出备份 (JSON)",import:"汇入备份",reset:"清除全部记录",resetConfirm:"确定清除全部记录？此操作不能复原。",cleared:"已清除。",imported:"汇入成功。",importFail:"汇入失败，档案格式不正确。",sourcesT:"官方来源（2026-12-22 核实）",sourcesNote:"收费、办公时间和安排可能更改，办理前请再到官方网站核实。",foot:"送别清单 Farewell Steps HK v1.1.0｜无广告、MIT 开源、任何人免费使用｜首次开启需要网络，之后可离线使用已载入内容。",update:"有新版本可用。",updateNow:"立即更新",later:"稍后 7 日",skipV:"跳过此版本",familyT:"家人分工和进度摘要",familyD:"在进阶模式，每项可以写下由哪位家人跟进（只存在这部装置）。复制摘要给家人看做到哪里、哪项未有人跟；摘要不含笔记和预算金额，本程式不会自动传送。",copySummary:"复制家人进度摘要",copied:"摘要已复制，贴给家人之前请先检查内容。",copyFail:"复制不到，请用列印清单代替。",assignLabel:"由谁跟进（可留空）",assignPh:"例如：姐姐",assignedTo:"跟进：",sumTitle:"送别清单进度摘要",sumNext:"未完成（括号是跟进家人）",sumUnassigned:"未有人跟",sumAllDone:"清单项目已全部完成，辛苦了，记得休息。",sumNote:"（摘要不含笔记和预算；流程以官方公布为准）",srcTag:"来源：官方网站（见页尾来源清单）"},
+en:{skip:"Skip to main content",appName:"Farewell Steps HK",lang:"Language",advanced:"Advanced mode",simple:"Simple mode",font:"Text: standard",fontL:"Text: large",fontXL:"Text: extra large",contrast:"High contrast",read:"Read aloud",stop:"Stop reading",title:"Step by step, through the arrangements",sub:"A checklist based on Hong Kong official procedures: death registration, cremation or burial, ashes, and what follows. No need to read it all — tick each item as you go.",promiseT:"Our promise: ",promise:"No commission, no undertaker recommendations, no ads. This app provides no counselling or legal advice; official announcements prevail, and important decisions should be verified with the relevant department or professionals. Your records stay on this device and are never uploaded.",progressNote:"Progress only helps you remember where you are — it is not a hurry. Rest whenever you need.",done:"Done",of:"of",items:"items",datesT:"Key date calculator",datesD:"Enter the date of death to see two official deadlines (guidance only; department instructions prevail).",deathDate:"Date of death",regDeadline:"Death registration deadline (within 14 days, natural death)",grantDeadline:"CSSA burial grant deadline (within six months, if applicable)",budgetT:"Budget record (government fees + your quotes)",budgetD:"Government fees from FEHD's charges list (verified 2026-12-22). Enter undertaker quotes yourself to compare; this app recommends no provider.",quote1:"Quote A total (HK$, enter yourself)",quote2:"Quote B total (HK$, enter yourself)",otherCost:"Other costs (HK$)",include:"Include",feeItem:"Item",feeAmt:"Amount",budgetNote:"Tip: ask for itemised written quotes; check whether government fees, venue, coffin, ceremony and extras are included before signing or paying a deposit.",estTotal:"Estimated total (ticked government fees + lower quote + other)",notesT:"My notes",notesD:"Stored only on this device. Do not write ID numbers, bank passwords or other sensitive data.",print:"Print checklist",export:"Export backup (JSON)",import:"Import backup",reset:"Clear all records",resetConfirm:"Clear all records? This cannot be undone.",cleared:"Cleared.",imported:"Import succeeded.",importFail:"Import failed: invalid file format.",sourcesT:"Official sources (verified 2026-12-22)",sourcesNote:"Fees, office hours and arrangements may change; verify on official websites before proceeding.",foot:"Farewell Steps HK v1.1.0 | No ads, MIT open source, free for everyone | First open needs network; loaded content then works offline.",update:"A new version is available.",updateNow:"Update now",later:"Later (7 days)",skipV:"Skip this version",familyT:"Family sharing and progress summary",familyD:"In Advanced mode, note who in the family is following up each item (stored only on this device). Copy a summary to show what is done and what still needs someone; it excludes notes and budget figures, and this app never sends it for you.",copySummary:"Copy family progress summary",copied:"Summary copied — please check it before pasting it to family.",copyFail:"Copy failed; please use Print checklist instead.",assignLabel:"Followed up by (optional)",assignPh:"e.g. elder sister",assignedTo:"With: ",sumTitle:"Farewell Steps progress summary",sumNext:"Still to do (person following up in brackets)",sumUnassigned:"nobody yet",sumAllDone:"All checklist items are done. Thank you — please rest.",sumNote:"(Summary excludes notes and budget; official announcements prevail.)",srcTag:"Source: official websites (see source list below)"}
 };
 const KEY="farewell-steps-hk-v1";
 let state=JSON.parse(localStorage.getItem(KEY)||"{}");
-state.checked=state.checked||{};state.fees=state.fees||{};state.lang=state.lang||"hant";state.mode=state.mode||"simple";state.font=state.font||0;state.contrast=!!state.contrast;state.notes=state.notes||"";state.deathDate=state.deathDate||"";state.quote1=state.quote1||"";state.quote2=state.quote2||"";state.other=state.other||"";
+state.checked=state.checked||{};state.assignees=(state.assignees&&typeof state.assignees==="object")?state.assignees:{};state.fees=state.fees||{};state.lang=state.lang||"hant";state.mode=state.mode||"simple";state.font=state.font||0;state.contrast=!!state.contrast;state.notes=state.notes||"";state.deathDate=state.deathDate||"";state.quote1=state.quote1||"";state.quote2=state.quote2||"";state.other=state.other||"";
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 function t(){return UI[state.lang]}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -222,10 +229,11 @@ function render(){
    <div class="item ${state.checked[i.id]?"done":""}">
      <input type="checkbox" id="cb-${i.id}" data-item="${i.id}" ${state.checked[i.id]?"checked":""} aria-label="${esc(i[L][0])}">
      <div><label class="t" for="cb-${i.id}" style="margin:0">${esc(i[L][0])}</label>
-     <div class="d">${esc(i[L][1])}</div><div class="src">${esc(ui.srcTag)}</div></div>
+     <div class="d">${esc(i[L][1])}</div><div class="src">${esc(ui.srcTag)}</div>${state.assignees[i.id]?`<div><span class="who">${esc(ui.assignedTo)}${esc(state.assignees[i.id])}</span></div>`:""}<div class="assign advanced-only"><label for="as-${i.id}">${esc(ui.assignLabel)}</label><input type="text" id="as-${i.id}" data-assign="${i.id}" maxlength="40" placeholder="${esc(ui.assignPh)}" value="${esc(state.assignees[i.id]||"")}"></div></div>
    </div>`).join("");
    return `<section class="stage" id="${s.id}"><h2>${esc(s[L][0])}</h2><p class="stage-sub">${esc(s[L][1])}</p>${items}</section>`;
  }).join("");
+ document.querySelectorAll("[data-assign]").forEach(inp=>inp.onchange=()=>{const v=inp.value.trim().slice(0,40);if(v)state.assignees[inp.dataset.assign]=v;else delete state.assignees[inp.dataset.assign];save();render()});
  document.querySelectorAll("[data-item]").forEach(cb=>cb.onchange=()=>{state.checked[cb.dataset.item]=cb.checked;save();render()});
  const done=ITEMS.filter(i=>state.checked[i.id]).length;
  document.getElementById("progressText").textContent=`${ui.done} ${done} ${ui.of} ${ITEMS.length} ${ui.items}`;
@@ -252,6 +260,28 @@ function render(){
  document.getElementById("notes").value=state.notes;
  document.getElementById("sourceList").innerHTML=SOURCES.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${esc(s[L])}</a></li>`).join("");
 }
+function summaryText(){
+ const L=state.lang,ui=t();
+ const done=ITEMS.filter(i=>state.checked[i.id]).length;
+ const lines=[ui.sumTitle,`${ui.done} ${done} ${ui.of} ${ITEMS.length} ${ui.items}`];
+ if(state.deathDate){
+   const base=new Date(state.deathDate+"T00:00:00");
+   const reg=new Date(base);reg.setDate(reg.getDate()+14);
+   const grant=new Date(base);grant.setMonth(grant.getMonth()+6);
+   const f=d=>d.toLocaleDateString(L==="en"?"en-GB":"zh-HK",{year:"numeric",month:"long",day:"numeric"});
+   lines.push(ui.regDeadline+"："+f(reg),ui.grantDeadline+"："+f(grant));
+ }
+ const todo=ITEMS.filter(i=>!state.checked[i.id]);
+ if(!todo.length)lines.push(ui.sumAllDone);
+ else{lines.push(ui.sumNext+"：");todo.forEach(i=>lines.push("- "+i[L][0]+"（"+(state.assignees[i.id]||ui.sumUnassigned)+"）"))}
+ lines.push(ui.sumNote);
+ return lines.join("\n");
+}
+document.getElementById("copySummaryBtn").onclick=async()=>{
+ const txt=summaryText(),msg=document.getElementById("summaryMsg");
+ try{await navigator.clipboard.writeText(txt);msg.textContent=t().copied}
+ catch(_){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();msg.textContent=ok?t().copied:t().copyFail}
+};
 document.getElementById("lang").onchange=e=>{state.lang=e.target.value;save();render()};
 document.getElementById("modeBtn").onclick=()=>{state.mode=state.mode==="advanced"?"simple":"advanced";save();render()};
 document.getElementById("fontBtn").onclick=()=>{state.font=(state.font+1)%3;save();render()};
@@ -261,13 +291,15 @@ document.getElementById("deathDate").onchange=e=>{state.deathDate=e.target.value
 document.getElementById("otherCost").oninput=e=>{state.other=e.target.value;save();render()};
 document.getElementById("notes").oninput=e=>{state.notes=e.target.value;save()};
 document.getElementById("printBtn").onclick=()=>window.print();
-document.getElementById("resetBtn").onclick=()=>{if(confirm(t().resetConfirm)){localStorage.removeItem(KEY);state={checked:{},fees:{},lang:state.lang,mode:"simple",font:0,contrast:false,notes:"",deathDate:"",quote1:"",quote2:"",other:""};save();render();document.getElementById("msg").textContent=t().cleared}};
+document.getElementById("resetBtn").onclick=()=>{if(confirm(t().resetConfirm)){localStorage.removeItem(KEY);state={checked:{},assignees:{},fees:{},lang:state.lang,mode:"simple",font:0,contrast:false,notes:"",deathDate:"",quote1:"",quote2:"",other:""};save();render();document.getElementById("msg").textContent=t().cleared}};
 document.getElementById("exportBtn").onclick=()=>{
  const blob=new Blob([JSON.stringify({app:"farewell-steps-hk",version:APP_VERSION,state},null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="farewell-steps-backup.json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importFile").onchange=e=>{
  const f=e.target.files[0];if(!f)return;
- f.text().then(txt=>{try{const j=JSON.parse(txt);if(j.app!=="farewell-steps-hk"||!j.state)throw 0;state=Object.assign(state,j.state);save();render();document.getElementById("msg").textContent=t().imported}catch(_){document.getElementById("msg").textContent=t().importFail}})};
+ f.text().then(txt=>{try{const j=JSON.parse(txt);if(j.app!=="farewell-steps-hk"||!j.state)throw 0;state=Object.assign(state,j.state);
+ const clean={};if(state.assignees&&typeof state.assignees==="object")ITEMS.forEach(i=>{const v=state.assignees[i.id];if(typeof v==="string"&&v.trim())clean[i.id]=v.trim().slice(0,40)});state.assignees=clean;
+ save();render();document.getElementById("msg").textContent=t().imported}catch(_){document.getElementById("msg").textContent=t().importFail}})};
 let speaking=false;
 document.getElementById("readBtn").onclick=()=>{
  if(speaking){speechSynthesis.cancel();speaking=false;document.getElementById("readBtn").textContent=t().read;return}

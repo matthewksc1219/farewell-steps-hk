@@ -9,4 +9,6 @@ A Hong Kong after-death arrangements checklist web app following official proced
 - Data stays on the user's device only; no upload, no external AI, no account
 - First open needs network; loaded content then works offline (PWA)
 
+- Family assignments (Advanced mode, per item) + one-tap progress summary to copy to family; excludes notes/budget, never auto-sent
+
 Free for everyone, MIT open source. Official Hong Kong announcements prevail; verify before proceeding.
